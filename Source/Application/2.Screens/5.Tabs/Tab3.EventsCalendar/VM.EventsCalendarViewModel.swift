@@ -71,7 +71,7 @@ class EventsCalendarViewModel: BaseViewModel {
     func send(_ action: Actions) {
         switch action {
         case .didAppear:
-            send(.loadEvents(fullMonth: true, value: Date()))
+            send(.loadEvents(fullMonth: true, value: nil)) // nil: the month on screen
         case .didDisappear: ()
         case .loadEvents(fullMonth: let fullMonth, let value):
             Common.ExecutionControlManager.debounce(operationId: "\(Self.self)|\(#function)|\(instanceID)") { [weak self] in
@@ -107,11 +107,21 @@ class EventsCalendarViewModel: BaseViewModel {
 //
 
 fileprivate extension EventsCalendarViewModel {
+    /// While a day of the loaded month is selected, the list shows that day only
+    func logsForList(_ trackedLogs: [Model.TrackedLog]) -> [Model.TrackedLog] {
+        guard let selectedDay = selectedDay,
+              Calendar.current.isDate(selectedDay, equalTo: selectedMonth, toGranularity: .month) else {
+            return trackedLogs
+        }
+        return trackedLogs.filter { Calendar.current.isDate($0.recordDate, inSameDayAs: selectedDay) }
+    }
+
     func updateUI(logs trackedLogs: [Model.TrackedLog], canUpdateEventsForDay: Bool) {
         // Equality guards throughout: @Observable fires on set, not on change,
         // and this runs on every debounced DB event.
-        let count = trackedLogs.count
-        let newLogs: [CascadeEventListItem] = trackedLogs
+        let listLogs = logsForList(trackedLogs)
+        let count = listLogs.count
+        let newLogs: [CascadeEventListItem] = listLogs
             .sorted(by: { $0.recordDate > $1.recordDate })
             .enumerated()
             .map { index, event in
@@ -157,7 +167,7 @@ fileprivate extension EventsCalendarViewModel {
                 case .databaseDidFinishChangeContentItemsOn(let table):
                     if table == "\(CDataTrackedLog.self)" {
                         Common.ExecutionControlManager.debounce(operationId: "\(Self.self)|\(#function)|\(instanceID)") { [weak self] in
-                            self?.send(.loadEvents(fullMonth: true, value: Date()))
+                            self?.send(.loadEvents(fullMonth: true, value: nil)) // nil: the month on screen
                         }
                     }
                 }

@@ -29,8 +29,8 @@ public extension Model.TrackedEntity {
 
     var localizedEventsCount: String {
         let count = cascadeEvents?.count ?? 0
-        if count > 0, let cascadeEvents = cascadeEvents, let last = cascadeEvents.max(by: { $0.recordDate > $1.recordDate }) {
-            return "\(count)x, last: \(last.recordDate.dateMediumTimeShort)"
+        if count > 0, let cascadeEvents = cascadeEvents, let last = cascadeEvents.max(by: { $0.recordDate < $1.recordDate }) {
+            return "%dx, last: %@".localizedFormat(count, last.recordDate.dateMediumTimeShort)
         } else {
             return ""
         }

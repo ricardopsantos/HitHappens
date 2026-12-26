@@ -65,7 +65,6 @@ struct RootView: View, ViewProtocol {
 
     // MARK: - Usage/Auxiliar Attributes
     @Environment(\.dismiss) var dismiss
-    @State private var root: AppScreen = .splash
 
     // MARK: - Body & View
     var body: some View {
@@ -80,8 +79,6 @@ struct RootView: View, ViewProtocol {
             // swiftlint:enable redundant_discardable_let
         }
         buildScreen(root)
-            .onChange(of: viewModel.isAppStartCompleted) { _, _ in updateRoot() }
-            .onChange(of: viewModel.isOnboardingCompleted) { _, _ in updateRoot() }
     }
 
     /// Navigation Links — resolved via registry instead of a switch statement.
@@ -119,13 +116,15 @@ fileprivate extension RootView {}
 // MARK: - Private
 //
 fileprivate extension RootView {
-    func updateRoot() {
+    /// Always calculated from the view model. It used to be a `@State` updated by `onChange`, and when the app start was
+    /// completed before the view was observing it, there was no change to receive and the app stayed on the splash screen.
+    var root: AppScreen {
         if !viewModel.isAppStartCompleted {
-            root = .splash
+            .splash
         } else if !viewModel.isOnboardingCompleted {
-            root = .onboarding(model: .init())
+            .onboarding(model: .init())
         } else {
-            root = .mainApp
+            .mainApp
         }
     }
 }

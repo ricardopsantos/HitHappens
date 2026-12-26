@@ -20,12 +20,12 @@ class BaseUITests: XCTestCase {
         return app
     }()
 
-    func appLaunch(launchArguments: [UITestingOptions]) {
+    func appLaunch(launchArguments: [UITestingOptions], others: [String] = []) {
         app.launchArguments = launchArguments.map(\.rawValue) + [
             UITestingOptions.onUITesting.rawValue,
             UITestingOptions.shouldDisableAnimations.rawValue,
             UITestingOptions.firebaseDisabled.rawValue
-        ]
+        ] + others
         app.launch()
     }
 }

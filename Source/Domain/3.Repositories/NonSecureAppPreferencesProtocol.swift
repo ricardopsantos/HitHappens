@@ -18,6 +18,7 @@ public enum NonSecureAppPreferencesOutputActions: Equatable {
 public enum NonSecureAppPreferencesKey: String, CaseIterable, Equatable {
     case isOnboardingCompleted
     case selectedAppearance
+    case overdueReminderTrackerIds
 }
 
 public protocol NonSecureAppPreferencesProtocol {
@@ -31,6 +32,7 @@ public protocol NonSecureAppPreferencesProtocol {
 
     /// The selected appearance theme.
     var selectedAppearance: String? { get set }
+    var overdueReminderTrackerIds: [String] { get set }
 
     // MARK: - Utilities
 

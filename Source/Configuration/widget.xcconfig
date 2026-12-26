@@ -1,0 +1,11 @@
+//
+// Widget extension (all configurations). Signing is automatic: Xcode creates the profile for this bundle id.
+//
+
+#include "./product-version.xcconfig"
+
+PRODUCT_NAME = HitHappensWidget
+PRODUCT_BUNDLE_IDENTIFIER = com.hit.happens.app.id.widget
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM = EP8XQ3ZY9V
+CODE_SIGN_ENTITLEMENTS = Entitlements/Widget.entitlements

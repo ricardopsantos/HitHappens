@@ -1,0 +1,29 @@
+/*
+  Localizable.strings
+  HitHappens
+*/
+
+// Widget
+"%lld days ago" = "Hace %lld días";
+"Books" = "Libros";
+"Coffee" = "Café";
+"Favorites" = "Favoritos";
+"Gym" = "Gimnasio";
+"Log" = "Registrar";
+"Log %@" = "Registrar %@";
+"Log your favorites with a tap." = "Registra tus favoritos con un toque.";
+"Logs a tracker without opening the app." = "Registra un contador sin abrir la app.";
+"Never" = "Nunca";
+"Open HitHappens to choose a tracker." = "Abre HitHappens para elegir un contador.";
+"See one tracker and log it with a tap." = "Mira un contador y regístralo con un toque.";
+"Today" = "Hoy";
+"Yesterday" = "Ayer";
+
+// Siri and Shortcuts
+"Adds an event to a tracker, without opening the app." = "Añade un evento a un contador sin abrir la app.";
+"Log ${tracker}" = "Registrar ${tracker}";
+"Log event" = "Registrar evento";
+"Logged %@" = "%@ registrado";
+"Open HitHappens once and try again." = "Abre HitHappens una vez e inténtalo de nuevo.";
+"That tracker no longer exists." = "Ese contador ya no existe.";
+"Tracker" = "Contador";

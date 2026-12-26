@@ -14,7 +14,7 @@ import CoreLocation
 
 public extension Common {
     final class BasicLocationManagerViewModel: NSObject, ObservableObject, LocationManagerViewModelProtocol {
-        @PWThreadSafe private var refCount: [String: Bool] = [:]
+        @PWThreadSafe private var senders = LocationSenders()
 
         private let locationManager = CLLocationManager()
         override public init() {
@@ -33,10 +33,8 @@ public extension Common {
             date: Date
         )?
         public func stop(sender: String) {
-            if refCount[sender] != nil {
-                refCount[sender] = false
-            }
-            let using = refCount.filter(\.value).map(\.key)
+            senders.stop(sender)
+            let using = senders.active
             if using.isEmpty {
                 Common_Logs.debug("\(Self.self) stoped")
                 SharedLocationManager.shared.stopUpdatingLocation()
@@ -47,9 +45,7 @@ public extension Common {
 
         public func start(sender: String) {
             Common_Logs.debug("\(Self.self) started")
-            if refCount[sender] == nil {
-                refCount[sender] = true
-            }
+            senders.start(sender)
             locationManager.startUpdatingLocation()
         }
     }

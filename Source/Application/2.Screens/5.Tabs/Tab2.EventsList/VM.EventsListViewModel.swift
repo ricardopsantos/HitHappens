@@ -29,6 +29,36 @@ public struct EventsListModel: Equatable, Hashable, Sendable {
 //
 
 extension EventsListViewModel {
+    struct SearchResult: Equatable {
+        static let maxLogs = 50
+        var trackers: [Model.TrackedEntity] = []
+        var logs: [Model.TrackedLog] = [] // With the tracker on cascadeEntity
+    }
+
+    /// Trackers by name or category, and events by note or address. Ignores case and accents.
+    static func search(_ text: String, on trackers: [Model.TrackedEntity]) -> SearchResult {
+        let query = text.trim
+        guard !query.isEmpty else { return .init(trackers: trackers) }
+        let logs = trackers.flatMap { tracker in
+            var parent = tracker
+            parent.cascadeEvents = nil
+            return (tracker.cascadeEvents ?? [])
+                .filter { $0.note.localizedStandardContains(query) || $0.addressMin.localizedStandardContains(query) }
+                .map { log in
+                    var log = log
+                    log.cascadeEntity = parent
+                    return log
+                }
+        }
+        return .init(
+            trackers: trackers.filter {
+                $0.name.localizedStandardContains(query) || $0.category.localized.localizedStandardContains(query)
+            },
+            logs: Array(logs.sorted { $0.recordDate > $1.recordDate }.prefix(SearchResult.maxLogs)))
+    }
+}
+
+extension EventsListViewModel {
     typealias RepositoryProtocols = DatabaseOutputRepositoryProtocol &
         TrackedEntityReadRepositoryProtocol &
         TrackedEntityWriteRepositoryProtocol
@@ -44,6 +74,7 @@ extension EventsListViewModel {
     struct Dependencies {
         let model: EventsListModel
         let onShouldDisplayTrackedEntity: (Model.TrackedEntity) -> Void
+        let onShouldDisplayTrackedLog: (Model.TrackedLog) -> Void
         let onShouldDisplayNewTrackedEntity: () -> Void
         let dataBaseRepository: RepositoryProtocols
     }

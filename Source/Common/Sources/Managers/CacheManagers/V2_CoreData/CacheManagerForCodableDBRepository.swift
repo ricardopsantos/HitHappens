@@ -66,6 +66,7 @@ extension Common.CacheManagerForCodableCoreDataRepository: CodableCacheManagerPr
         guard let key = toStore.key, !key.isEmpty else {
             return
         }
+        CDataExpiringKeyValueEntity.deleteAll(key: key, on: viewContext)
         let newInstance: CDataExpiringKeyValueEntity = CDataExpiringKeyValueEntity(context: viewContext)
         newInstance.key = toStore.key
         newInstance.recordDate = toStore.recordDate
@@ -197,7 +198,8 @@ extension Common.CacheManagerForCodableCoreDataRepository: CodableCacheManagerPr
                     return
                 }
 
-                // Create a new instance of the entity
+                // Replace whatever is stored for this key
+                CDataExpiringKeyValueEntity.deleteAll(key: key, on: context)
                 let newInstance = CDataExpiringKeyValueEntity(context: context)
                 newInstance.key = toStore.key
                 newInstance.recordDate = toStore.recordDate

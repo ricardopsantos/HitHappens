@@ -32,6 +32,7 @@ extension FavoriteEventsViewModel {
         case didAppear
         case didDisappear
         case addNewEvent(trackedEntityId: String)
+        case addPastEvent(trackedEntityId: String, date: Date)
         case loadFavorits
     }
 
@@ -81,6 +82,13 @@ class FavoriteEventsViewModel: BaseViewModel {
                     favorits = records
                 }
             }
+        case .addPastEvent(trackedEntityId: let trackedEntityId, date: let date):
+            insertTrackedLog(
+                trackedEntityId: trackedEntityId,
+                locationRelevant: false,
+                date: date,
+                using: dataBaseRepository
+            )
         case .addNewEvent(trackedEntityId: let trackedEntityId):
             Task { [weak self] in
                 guard let self = self else { return }
@@ -125,7 +133,7 @@ fileprivate extension FavoriteEventsViewModel {
                                 self?.alertModel = .init(
                                     type: .success,
                                     location: .bottom,
-                                    message: "\(AppConstants.entityOccurrenceSingle) tracked!\n\n(Tap here to edit/add details.)",
+                                    message: "\(AppConstants.entityOccurrenceSingle) tracked!\n\n(Tap here to edit/add details.)".localizedMissing,
                                     onUserTapGesture: { [weak self] in
                                         self?.onShouldDisplayTrackedLog(trackedEntity)
                                     },

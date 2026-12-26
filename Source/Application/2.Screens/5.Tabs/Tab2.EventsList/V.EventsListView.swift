@@ -49,6 +49,9 @@ struct EventsListViewCoordinator: View, ViewCoordinatorProtocol {
                 onShouldDisplayTrackedEntity: { model in
                     parentCoordinator.navigate(to: .eventDetails(model: .init(event: model)))
                 },
+                onShouldDisplayTrackedLog: { log in
+                    parentCoordinator.navigate(to: .eventLogDetails(model: .init(trackedLog: log)))
+                },
                 onShouldDisplayNewTrackedEntity: {
                     coordinator.coverLink = .eventDetails(model: nil)
                 },
@@ -73,6 +76,7 @@ struct EventsListView: View, ViewProtocol {
         DevTools.Log.debug(.viewInit("\(Self.self)"), .view)
         _viewModel = State(initialValue: .init(dependencies: dependencies))
         self.onShouldDisplayTrackedEntity = dependencies.onShouldDisplayTrackedEntity
+        self.onShouldDisplayTrackedLog = dependencies.onShouldDisplayTrackedLog
         self.onShouldDisplayNewTrackedEntity = dependencies.onShouldDisplayNewTrackedEntity
     }
 
@@ -81,18 +85,8 @@ struct EventsListView: View, ViewProtocol {
     @State private var searchText: String = ""
     private let cancelBag: CancelBag = .init()
     private let onShouldDisplayTrackedEntity: (Model.TrackedEntity) -> Void
+    private let onShouldDisplayTrackedLog: (Model.TrackedLog) -> Void
     private let onShouldDisplayNewTrackedEntity: () -> Void
-
-    private var filteredEvents: [Model.TrackedEntity] {
-        let query = searchText.trim.lowercased()
-        guard !query.isEmpty else {
-            return viewModel.events
-        }
-        return viewModel.events.filter {
-            $0.name.lowercased().contains(query) ||
-                $0.category.localized.lowercased().contains(query)
-        }
-    }
 
     // MARK: - Body & View
     var body: some View {
@@ -112,13 +106,15 @@ struct EventsListView: View, ViewProtocol {
         // Sections must be disjoint: an archived favorite in both Favorites and
         // Archived puts the same ForEach ID in one LazyVStack twice (undefined
         // results, per SwiftUI's runtime warning).
+        let result = EventsListViewModel.search(searchText, on: viewModel.events)
+        let filteredEvents = result.trackers
         let sectionA = filteredEvents.filter { $0.favorite && !$0.archived }
         let sectionB = filteredEvents.filter { !$0.favorite && !$0.archived }
         let sectionC = filteredEvents.filter(\.archived)
         ScrollView {
             ZStack {
                 ZStack {
-                    Header(text: "\(AppConstants.entityNamePlural)")
+                    Header(text: AppConstants.entityNamePlural.localizedMissing)
                     HStack(spacing: 0) {
                         Spacer()
                         ImageButton(
@@ -134,7 +130,7 @@ struct EventsListView: View, ViewProtocol {
                 SwiftUIUtils.FixedVerticalSpacer(height: SizeNames.defaultMarginSmall)
                 CustomTextField(
                     inputText: $searchText,
-                    placeholder: "Search \(AppConstants.entityNamePlural.lowercased())".localizedMissing,
+                    placeholder: "Search names, notes and places".localizedMissing,
                     cornerRadius: SizeNames.cornerRadius,
                     borderColor: ColorSemantic.primary.color,
                     accessibility: .txtSearch)
@@ -154,12 +150,31 @@ struct EventsListView: View, ViewProtocol {
                                 onShouldDisplayNewTrackedEntity()
                             })
                     }
-                } else if sectionA.count + sectionB.count + sectionC.count == 0 {
+                } else if filteredEvents.isEmpty, result.logs.isEmpty {
                     SwiftUIUtils.FixedVerticalSpacer(height: SizeNames.defaultMargin * 2)
                     Text("No \(AppConstants.entityNamePlural.lowercased()) match your search".localizedMissing)
                         .multilineTextAlignment(.center)
                         .textColor(ColorSemantic.labelSecondary.color)
                         .fontSemantic(.body)
+                }
+                if !result.logs.isEmpty {
+                    HStack(spacing: 0) {
+                        Text("Notes and places".localizedMissing)
+                            .textColor(ColorSemantic.labelPrimary.color)
+                            .fontSemantic(.bodyBold)
+                        Spacer()
+                    }
+                    ForEach(result.logs) { log in
+                        ListItemView(
+                            title: log.localizedListItemTitleV2(cascadeTrackedEntity: log.cascadeEntity),
+                            subTitle: log.localizedListItemValueV2,
+                            systemImage: ("", .clear),
+                            onTapGesture: {
+                                onShouldDisplayTrackedLog(log)
+                            })
+                            .paddingVertical(SizeNames.defaultMarginSmall / 2)
+                    }
+                    Divider().padding(.vertical, SizeNames.defaultMarginSmall)
                 }
                 if !sectionA.isEmpty {
                     HStack(spacing: 0) {

@@ -13,3 +13,13 @@ public protocol LocationManagerViewModelProtocol {
     func start(sender: String)
     func stop(sender: String)
 }
+
+public extension Common {
+    /// Who is using the location at the moment. Updates can only stop when nobody is.
+    struct LocationSenders {
+        public private(set) var active: Set<String> = []
+        public init() {}
+        public mutating func start(_ sender: String) { active.insert(sender) }
+        public mutating func stop(_ sender: String) { active.remove(sender) }
+    }
+}

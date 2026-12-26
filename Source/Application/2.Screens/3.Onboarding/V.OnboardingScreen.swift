@@ -161,7 +161,7 @@ fileprivate extension OnboardingView {
         }
         .animation(.default, value: selectedTab)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Page \(selectedTab + 1) of \(viewModel.onboardingModel.count)".localizedMissing)
+        .accessibilityLabel("Page %d of %d".localizedFormat(selectedTab + 1, viewModel.onboardingModel.count))
     }
 
     var pageView: some View {

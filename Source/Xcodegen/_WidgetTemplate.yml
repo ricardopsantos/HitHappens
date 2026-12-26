@@ -1,8 +1,27 @@
-targetTemplates:
-  Widget:
+targets:
+  HitHappensWidget:
     platform: iOS
     deploymentTarget: '18.0'
     type: app-extension
     settings:
       base:
-        MARKETING_VERSION: 1.0
+        TARGETED_DEVICE_FAMILY: 1
+        INFOPLIST_FILE: Widget/Info.plist
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SWIFT_OBJC_BRIDGING_HEADER: ""
+        SKIP_INSTALL: YES
+    configFiles:
+      Production Debug: ../Configuration/widget.xcconfig
+      Production Release: ../Configuration/widget.xcconfig
+      QA Debug: ../Configuration/widget.xcconfig
+      QA Release: ../Configuration/widget.xcconfig
+      Dev Debug: ../Configuration/widget.xcconfig
+      Dev Release: ../Configuration/widget.xcconfig
+    sources:
+      - path: ../Widget
+        excludes: [Info.plist]
+      # Also compiled on the app
+      - path: ../QuickLog
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework

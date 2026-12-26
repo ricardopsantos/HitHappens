@@ -85,7 +85,7 @@ struct MainTabView: View, ViewProtocol {
             ModalRouteRoot(screen: screen, style: .fullScreenCover, configuration: configuration)
         }
         .environmentObject(router)
-        .tabItem { TabItemView(title: tab.title, icon: tab.icon) }
+        .tabItem { TabItemView(title: tab.title.localizedMissing, icon: tab.icon) }
         .tag(tab)
     }
 

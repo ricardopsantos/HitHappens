@@ -86,14 +86,17 @@ public struct NumberTransitionView: View {
     @Binding private var digitIndex1: Int
     @Binding private var digitIndex2: Int
     @Binding private var digitIndex3: Int
+    private let counterId: String
     private let onDigitTapGesture: () -> Void
     public init(
+        counterId: String,
         digitIndex0: Binding<Int>,
         digitIndex1: Binding<Int>,
         digitIndex2: Binding<Int>,
         digitIndex3: Binding<Int>,
         onDigitTapGesture: @escaping () -> Void
     ) {
+        self.counterId = counterId
         self.onDigitTapGesture = onDigitTapGesture
         self._digitIndex0 = digitIndex0
         self._digitIndex1 = digitIndex1
@@ -102,7 +105,7 @@ public struct NumberTransitionView: View {
     }
 
     private func handleTapGesture() {
-        Common.ExecutionControlManager.throttle(1, operationId: "\(Self.self).\(#function)") {
+        CounterView.handleTap(counterId: counterId) {
             HapticFeedback.impact()
             onDigitTapGesture()
         }
@@ -125,6 +128,12 @@ public extension CounterView {
     static let maxHeight = screenWidth * 0.2
     static let minWidth = screenWidth * 0.15
     static let minHeight = screenWidth * 0.15
+
+    /// Ignores repeated taps on the same counter. Each counter has its own limit,
+    /// so tapping one never swallows a tap on another.
+    static func handleTap(counterId: String, action: () -> Void) {
+        Common.ExecutionControlManager.throttle(1, operationId: "\(Self.self).tap.\(counterId)", closure: action)
+    }
 }
 
 public struct CounterView: View {
@@ -169,9 +178,10 @@ public struct CounterView: View {
             SwiftUIUtils.RenderedView(
                 "\(Self.self).\(#function)",
                 id: id,
-                visible: DevTools.onSimulator && !DevTools.onTargetProduction
+                visible: DevTools.canDisplayRenderedView
             )
             NumberTransitionView(
+                counterId: id,
                 digitIndex0: $digitIndex0,
                 digitIndex1: $digitIndex1,
                 digitIndex2: $digitIndex2,

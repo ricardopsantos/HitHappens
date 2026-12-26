@@ -12,6 +12,6 @@ import DevTools
 struct AppFeaturesManager {
     struct Debug {
         private init() {}
-        static let canDisplayRenderedView: Bool = DevTools.onSimulator && !DevTools.onTargetProduction
+        static let canDisplayRenderedView: Bool = DevTools.canDisplayRenderedView
     }
 }

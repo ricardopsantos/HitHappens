@@ -17,6 +17,7 @@ public extension UITestingManager {
         case shouldResetAllContent
         case isOnboardingCompleted
         case firebaseDisabled
+        case storeScreenshots
 
         var enabled: Bool {
             switch self {
@@ -52,7 +53,11 @@ public enum UITestingManager {
             DependenciesManager.Repository.nonSecureAppPreferences.deleteAll()
             DependenciesManager.Repository.secureAppPreferences.deleteAll()
             DependenciesManager.Repository.dataBaseRepository.trackedEntityDeleteAll()
-            ModelDto.AppConfigResponse.mock?.hitHappens.defaultEvents.forEach { trackedEntity in
+            var defaultEvents = ModelDto.AppConfigResponse.mock?.hitHappens.defaultEvents ?? []
+            if enabled(option: .storeScreenshots) {
+                defaultEvents = withRecentDates(defaultEvents)
+            }
+            defaultEvents.forEach { trackedEntity in
                 DependenciesManager.Repository.dataBaseRepository.trackedEntityInsert(trackedEntity: trackedEntity)
             }
             Common.cleanAllData()
@@ -61,6 +66,26 @@ public enum UITestingManager {
         if enabled(option: .isOnboardingCompleted) {
             var nonSecureAppPreferences = DependenciesManager.Repository.nonSecureAppPreferences
             nonSecureAppPreferences.isOnboardingCompleted = true
+        }
+    }
+
+    /// Moves the sample events so that the last one happened yesterday, and their years to the current one
+    private static func withRecentDates(_ entities: [Model.TrackedEntity]) -> [Model.TrackedEntity] {
+        guard let last = entities.flatMap({ $0.cascadeEvents ?? [] }).map(\.recordDate).max() else {
+            return entities
+        }
+        let days = Int(Date().timeIntervalSince(last) / 86400) - 1
+        let year = "\(Calendar.current.component(.year, from: Date()))"
+        return entities.map { entity in
+            var entity = entity
+            entity.name = entity.name.replacingOccurrences(of: "2024", with: year)
+            entity.info = entity.info.replacingOccurrences(of: "2024", with: year)
+            entity.cascadeEvents = entity.cascadeEvents?.map { event in
+                var event = event
+                event.recordDate = event.recordDate.add(days: days)
+                return event
+            }
+            return entity
         }
     }
 }

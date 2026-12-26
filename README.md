@@ -52,6 +52,16 @@ The navigation was inspired by [Modular Navigation in SwiftUI: A Comprehensive G
 | **Light / Dark mode** | Full support for the system appearance |
 | **App version check** | Settings screen alerts you when a new version is available on the App Store |
 
+## Next version
+
+- **Widgets, Siri and Control Center**: log an event from the Home Screen, the Lock Screen, Control Center, the Action button, or by asking Siri.
+- **Insights**: when it last happened, how often it usually happens, and this month compared with the previous one.
+- **Reminders**: optional, for each tracker, when something takes longer than usual.
+- **Your data**: export to CSV, back up to a file (JSON) and restore it.
+- **Log something from earlier**: press and hold a counter.
+- **Search** also finds notes and places.
+- **Spanish** translation. The permissions for notifications and location are only requested when needed.
+
 ## What's new in 2.0.0
 
 - **Reworked navigation**: a new router (`Router` + `RouteView`) drives every tab, with a typed navigation path. This fixes the bug where an opened screen (e.g. a Tracker's details) appeared and then immediately bounced back.
@@ -60,6 +70,10 @@ The navigation was inspired by [Modular Navigation in SwiftUI: A Comprehensive G
 - **Stability**: Core Data shares one model per model file and merges batch deletes into the context; thread-safe locks and dispatch queues were hardened.
 - **Security**: certificate public-key pinning now supports RSA 2048/4096 and ECDSA P-256/P-384.
 - **Tests**: flaky UI and unit tests fixed; the Common package tests build and pass; the Nimble dependency was removed.
+
+## App Store
+
+Texts, screenshots and icon for App Store Connect: [Documentation/AppStore](Documentation/AppStore/README.md).
 
 ## Architecture I
 

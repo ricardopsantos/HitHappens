@@ -25,6 +25,8 @@ Naming glossary (code vs UI): `TrackedEntity` = "Tracker", `TrackedLog` = "Event
 | `DesignSystem/` | DesignSystem | `ColorsAndAppearance`, `Fonts`, `Designables/` (reusable views), `Accessibility.swift`, `HapticFeedback.swift` |
 | `Common/` | Common (also a SwiftPM package) | Dependency-free utility toolbox; has own tests; `Sources/Learnings/` is showcase code — ignore it |
 | `DevTools/` | DevTools | Logging (`DevTools.Log`), known to all targets |
+| `Widget/` | HitHappensWidget (extension) | Widgets and Control. Links none of the app frameworks |
+| `QuickLog/` | app **and** widget | `QuickLogStore` (App Group files) and `LogOccurrenceIntent`. Must not import app frameworks |
 | `UnitTests/`, `UITests/` | test targets | See Testing below |
 | `Xcodegen/`, `Scripts/`, `Configuration/` | — | Project specs, helper scripts, per-env xcconfigs |
 
@@ -38,6 +40,9 @@ Application subfolders: `1.Main` (App entry, AppDelegate), `2.Screens` (per-scre
 - `SetupManager` — one-shot boot wiring (login counter, Firebase configure, fonts, UI-testing hooks, appearance, CloudKit). `FirebaseApp.configIsValidAndAvailable` validates the *plist* (works pre-configure); a no-Firebase shim `enum FirebaseApp` exists in `7.Utils/Extensions/Firebase+Extension.swift` so calls compile without `FIREBASE_ENABLED`.
 - `InterfaceStyleManager` — static appearance state; `applyAppearance` applies global state once and overrides every window of every connected scene.
 - `UITestingManager` — reads `CommandLine.arguments` flags (`onUITesting`, `shouldResetAllContent`, `isOnboardingCompleted`, ...); `shouldResetAllContent` wipes prefs/DB and seeds mock default events.
+- `TrackersObserver` — on database changes, writes the widget snapshot and refreshes the reminders; imports what was logged outside the app. **The widget never opens the database**: it writes one file per log on the App Group and the app imports it. Update the snapshot before removing those files (`finishImport`), otherwise the widget shows the old count.
+- `OverdueRemindersManager` — local notifications for trackers that take longer than usual (`Model.TrackerInsights`). The enabled trackers are on `NonSecureAppPreferences` (per device, not on iCloud, so no Core Data / CloudKit schema change).
+- `BackupManager` — CSV, JSON and restore. Restore only adds what is missing. The JSON is a file format on the users' hands: bump `BackupFile.currentVersion` if it changes.
 - `AppFeaturesManager` — only `Debug.canDisplayRenderedView` remains; don't add speculative feature flags with no readers.
 
 ## Architecture & patterns
@@ -49,7 +54,11 @@ Application subfolders: `1.Main` (App entry, AppDelegate), `2.Screens` (per-scre
 - **DI root**: `ConfigurationViewModel`, injected via `.environment()` from `HitHappensApp`; previews use `ConfigurationViewModel.defaultForPreviews`.
 - **Data flow / reactivity**: repositories emit change events through a Combine `PassthroughSubject` bus (`CommonBaseCoreDataManager.output`, exposed via `DatabaseOutputRepositoryProtocol.output(_:)`). VMs subscribe in `startListeningEvents()` (`.sink` + `CancelBag`), debounce with `Common.ExecutionControlManager.debounce`, and reload. This bus is a deliberate keep — don't migrate it to AsyncStream without asking.
 - **Repository protocols** (`Domain/3.Repositories/DataBaseRepositoryProtocol.swift`) are split into narrow sub-protocols (read/write/log/output); `DataBaseRepositoryProtocol` is the composite. Reads for hot paths have **async overloads running on a background context** (`trackedEntityGetAll(...) async`), plus `trackedEntityCount` (store-level `count(for:)`). Prefer these from VMs; the sync versions run on `viewContext`.
-- **First launch**: `AppConfigService` seeds default trackers when `numberOfLogins == 1` and DB is empty (needs network for remote config). UI tests rely on launch arguments (`.shouldResetAllContent`, `.isOnboardingCompleted`).
+- **First launch**: `AppConfigService` seeds default trackers when `numberOfLogins == 1` and DB is empty (without network, the ones on `AppConfigResponse.mock` are used). UI tests rely on launch arguments (`.shouldResetAllContent`, `.isOnboardingCompleted`).
+
+## Localisation
+
+- The key is the english text: `"Text".localizedMissing`, or `"%d days".localizedFormat(days)` for values (never interpolate a value on the key). Every new text also goes on `es.lproj/Localizable.strings`; the ones of `Widget/` and `QuickLog/` on `Widget/es.lproj` too.
 
 ## DesignSystem conventions
 

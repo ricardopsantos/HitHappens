@@ -134,7 +134,7 @@ extension EventsMapView {
     var listView: some View {
         Group {
             if let logs = viewModel.logs, !logs.isEmpty {
-                Text("\(logs.count) \(AppConstants.entityOccurrenceNamePlural1.lowercased()) on region")
+                Text("%d events on region".localizedFormat(logs.count))
                     .fontSemantic(.body)
                     .textColor(ColorSemantic.labelPrimary.color)
             } else {

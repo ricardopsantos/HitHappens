@@ -86,6 +86,7 @@ struct FavoriteEventsView: View, ViewProtocol {
     @Environment(\.dismiss) var dismiss
     private let cancelBag: CancelBag = .init()
     @StateObject var locationViewModel: Common.SharedLocationManagerViewModel = .shared
+    @State private var pickDateForTracker: Model.TrackedEntity?
 
     // MARK: - Body & View
     var body: some View {
@@ -95,12 +96,22 @@ struct FavoriteEventsView: View, ViewProtocol {
                 appScreen: .favoriteEvents,
                 viewModel: viewModel).onAppear {
                 viewModel.send(.didAppear)
+                // onDisappear stops the location, and onChange only fires when the value changes
+                // The permission is only requested on the first tap of a counter that uses it
+                if viewModel.isLocationTrackingNeeded, !Common.SharedLocationManager.permissionWasNeverRequested {
+                    locationViewModel.start(sender: "\(Self.self)")
+                }
             }.onDisappear {
                 viewModel.send(.didDisappear)
                 locationViewModel.stop(sender: "\(Self.self)")
             }
+            .sheet(item: $pickDateForTracker) { model in
+                LogEarlierPickerView { date in
+                    viewModel.send(.addPastEvent(trackedEntityId: model.id, date: date))
+                }
+            }
             .onChange(of: viewModel.isLocationTrackingNeeded) { _, isNeeded in
-                if isNeeded {
+                if isNeeded, !Common.SharedLocationManager.permissionWasNeverRequested {
                     locationViewModel.start(sender: "\(Self.self)")
                 } else {
                     locationViewModel.stop(sender: "\(Self.self)")
@@ -111,7 +122,7 @@ struct FavoriteEventsView: View, ViewProtocol {
     var content: some View {
         ScrollView {
             LazyVStack(spacing: 0) {
-                Header(text: "Favorites")
+                Header(text: "Favorites".localizedMissing)
                 if viewModel.favorits.isEmpty {
                     SwiftUIUtils.FixedVerticalSpacer(height: screenHeight * 0.2)
                     EmptyStateView(
@@ -136,10 +147,25 @@ struct FavoriteEventsView: View, ViewProtocol {
                             },
                             onDigitTapGesture: {
                                 model.sound.play()
+                                if model.locationRelevant {
+                                    locationViewModel.start(sender: "\(Self.self)")
+                                }
                                 viewModel.send(.addNewEvent(trackedEntityId: model.id))
                             }, onInfoTapGesture: { model in
                                 onShouldDisplayTrackedEntity(model)
                             })
+                            .contextMenu {
+                                LogEarlierMenu(onSelect: { date in
+                                    viewModel.send(.addPastEvent(trackedEntityId: model.id, date: date))
+                                }, onPickDate: {
+                                    pickDateForTracker = model
+                                })
+                            }
+                        if let last = Model.TrackerInsights(dates: (model.cascadeEvents ?? []).map(\.recordDate)).lastText {
+                            Text(last)
+                                .fontSemantic(.footnote)
+                                .textColor(ColorSemantic.labelSecondary.color)
+                        }
                         SwiftUIUtils.FixedVerticalSpacer(height: SizeNames.defaultMargin)
                     }
                     SyncMonitorView()

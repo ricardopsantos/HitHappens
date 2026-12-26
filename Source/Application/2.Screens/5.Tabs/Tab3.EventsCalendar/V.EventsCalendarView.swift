@@ -142,21 +142,21 @@ struct EventsCalendarView: View, ViewProtocol {
         Group {
             if let logs = viewModel.logs, !logs.isEmpty {
                 if let selectedDay = viewModel.selectedDay {
-                    Text("\(logs.count) \(AppConstants.entityOccurrenceNamePlural1) on \(selectedDay.dateStyleShort)")
+                    Text("%d Events on %@".localizedFormat(logs.count, selectedDay.dateStyleShort))
                         .fontSemantic(.body)
                         .textColor(ColorSemantic.labelPrimary.color)
                 } else {
-                    Text("\(logs.count) \(AppConstants.entityOccurrenceNamePlural1) on \(viewModel.selectedMonth.monthAndYear)".localizedMissing)
+                    Text("%d Events on %@".localizedFormat(logs.count, viewModel.selectedMonth.monthAndYear))
                         .fontSemantic(.body)
                         .textColor(ColorSemantic.labelPrimary.color)
                 }
             } else {
                 if let selectedDay = viewModel.selectedDay {
-                    Text("No \(AppConstants.entityOccurrenceNamePlural1) at \(selectedDay.dateStyleShort)".localizedMissing)
+                    Text("No Events on %@".localizedFormat(selectedDay.dateStyleShort))
                         .fontSemantic(.body)
                         .textColor(ColorSemantic.labelPrimary.color)
                 } else {
-                    Text("No \(AppConstants.entityOccurrenceNamePlural1) on \(viewModel.selectedMonth.monthAndYear)".localizedMissing)
+                    Text("No Events on %@".localizedFormat(viewModel.selectedMonth.monthAndYear))
                         .fontSemantic(.body)
                         .textColor(ColorSemantic.labelPrimary.color)
                 }
