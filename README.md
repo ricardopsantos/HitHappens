@@ -3,13 +3,13 @@
 <img src="https://img.shields.io/badge/Swift-6.4-orange.svg?style=flat">
 
 <img src="https://img.shields.io/badge/Xcode-27.2-blue.svg">
-<img src="https://img.shields.io/badge/version-2.0.0-blueviolet.svg">
+<img src="https://img.shields.io/badge/version-2.1.0-blueviolet.svg">
 </p>
 
 
 # Index
 
-* __About__: _Intro_ | _Features_ | _What's new in 2.0.0_
+* __About__: _Intro_ | _Features_ | _What's new in 2.1.0_
 * __Architecture I__: _Overview_ | _Additional Modules_ | _Dependencies Manager_ 
 * __Architecture II__: _Application_ | _Domain_ | _Core_ | _Common_ | _DesignSystem_ | _DevTools_
 * __Tests__: _UI Tests_ | _Unit Tests_
@@ -52,7 +52,7 @@ The navigation was inspired by [Modular Navigation in SwiftUI: A Comprehensive G
 | **Light / Dark mode** | Full support for the system appearance |
 | **App version check** | Settings screen alerts you when a new version is available on the App Store |
 
-## Next version
+## What's new in 2.1.0
 
 - **Widgets, Siri and Control Center**: log an event from the Home Screen, the Lock Screen, Control Center, the Action button, or by asking Siri.
 - **Insights**: when it last happened, how often it usually happens, and this month compared with the previous one.

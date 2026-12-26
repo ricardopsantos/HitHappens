@@ -12,16 +12,16 @@
 | `Icon/icon-1024.png` | The store icon, 1024 × 1024, no transparency. Same image as in `AppIcon.appiconset` |
 | `Icon/icon-1024-transparent.png` | With round corners, for web pages and documents. The App Store refuses transparent icons |
 
-## Screens, version 2.0.0
+## Screens, version 2.1.0
 
 Taken from the real app by a UI test, with sample data. Each one exists in English (`en-`, shown here) and Spanish (`es-`).
 
 <p>
-<img src="Screens-2.0.0/en-1-favorites.jpg" width="180"/>
-<img src="Screens-2.0.0/en-2-insights.jpg" width="180"/>
-<img src="Screens-2.0.0/en-3-trackers.jpg" width="180"/>
-<img src="Screens-2.0.0/en-4-calendar.jpg" width="180"/>
-<img src="Screens-2.0.0/en-5-map.jpg" width="180"/>
+<img src="Screens-2.1.0/en-1-favorites.jpg" width="180"/>
+<img src="Screens-2.1.0/en-2-insights.jpg" width="180"/>
+<img src="Screens-2.1.0/en-3-trackers.jpg" width="180"/>
+<img src="Screens-2.1.0/en-4-calendar.jpg" width="180"/>
+<img src="Screens-2.1.0/en-5-map.jpg" width="180"/>
 </p>
 
 To take them again after a design change, on a large iPhone simulator (1320 × 2868):

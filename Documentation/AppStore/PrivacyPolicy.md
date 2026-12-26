@@ -2,7 +2,7 @@
 
 > Draft, not published yet. Meant for https://ricardopsantos.org/hit-happens/privacy
 
-Last updated: 26 December 2026. Applies to version 2.0.0 and later.
+Last updated: 26 December 2026. Applies to version 2.1.0 and later.
 
 **Hit Happens does not collect any data about you.** No account, no ads, no analytics and no tracking.
 

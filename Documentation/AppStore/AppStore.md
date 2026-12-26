@@ -1,4 +1,4 @@
-# App Store Connect: what to enter for Hit Happens 2.0.0
+# App Store Connect: what to enter for Hit Happens 2.1.0
 
 Go from top to bottom: the sections follow the pages of App Store Connect. Copy the grey blocks as they are. Limits are Apple's, in characters. App ID `6670711255`, bundle ID `com.hit.happens.app.id`, widget `com.hit.happens.app.id.widget`.
 
@@ -44,7 +44,7 @@ https://ricardopsantos.org/hit-happens/privacy
 | Price | Your choice; the texts do not mention a price |
 | Countries | Your choice |
 
-## 4. Version 2.0.0
+## 4. Version 2.1.0
 
 The app is for iPhone only, so no iPad screenshots are needed.
 
@@ -128,7 +128,7 @@ https://github.com/ricardopsantos/HitHappens
 
 | Slot | Size | Files |
 |---|---|---|
-| iPhone 6.9" | 1320 × 2868 | [1-favorites](Screens-2.0.0/en-1-favorites.jpg), [2-insights](Screens-2.0.0/en-2-insights.jpg), [3-trackers](Screens-2.0.0/en-3-trackers.jpg), [4-calendar](Screens-2.0.0/en-4-calendar.jpg), [5-map](Screens-2.0.0/en-5-map.jpg) |
+| iPhone 6.9" | 1320 × 2868 | [1-favorites](Screens-2.1.0/en-1-favorites.jpg), [2-insights](Screens-2.1.0/en-2-insights.jpg), [3-trackers](Screens-2.1.0/en-3-trackers.jpg), [4-calendar](Screens-2.1.0/en-4-calendar.jpg), [5-map](Screens-2.1.0/en-5-map.jpg) |
 
 ### Spanish (Spain)
 
@@ -200,7 +200,7 @@ contador,hábitos,registro,diario,rutina,seguimiento,eventos,calendario,mapa,wid
 
 | Slot | Size | Files |
 |---|---|---|
-| iPhone 6.9" | 1320 × 2868 | [1-favorites](Screens-2.0.0/es-1-favorites.jpg), [2-insights](Screens-2.0.0/es-2-insights.jpg), [3-trackers](Screens-2.0.0/es-3-trackers.jpg), [4-calendar](Screens-2.0.0/es-4-calendar.jpg), [5-map](Screens-2.0.0/es-5-map.jpg) |
+| iPhone 6.9" | 1320 × 2868 | [1-favorites](Screens-2.1.0/es-1-favorites.jpg), [2-insights](Screens-2.1.0/es-2-insights.jpg), [3-trackers](Screens-2.1.0/es-3-trackers.jpg), [4-calendar](Screens-2.1.0/es-4-calendar.jpg), [5-map](Screens-2.1.0/es-5-map.jpg) |
 
 Delete the 1.0 screenshots: they show the old design.
 
@@ -208,9 +208,9 @@ Delete the 1.0 screenshots: they show the old design.
 
 | Field | Enter |
 |---|---|
-| Version | `2.0.0` |
+| Version | `2.1.0` |
 | Copyright | `2026 Ricardo Santos` |
-| Build | The one uploaded from Xcode (2.0.0, build 1). No signed build with the widget exists yet |
+| Build | The one uploaded from Xcode (2.1.0, build 1). No signed build with the widget exists yet |
 | Encryption | App Store Connect asks, because the app does not declare it. Check the answer: the app uses the iPhone's own encryption and has code of its own to hide its settings |
 | Sign-in required | Off |
 | Contact information | Your name, phone and an email you read. Apple writes there if the review has a problem |

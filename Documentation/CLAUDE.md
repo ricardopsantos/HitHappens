@@ -8,7 +8,7 @@ Personal life-event tracker (SwiftUI, App Store). Users create **Trackers** (e.g
 
 Naming glossary (code vs UI): `TrackedEntity` = "Tracker", `TrackedLog` = "Event"/occurrence. UI strings come from `AppConstants.entityNameSingle/Plural` etc. in `Source/Application/7.Utils/AppConstants.swift`.
 
-## Current state (as of November 2026, version 2.0.0)
+## Current state (as of December 2026, version 2.1.0)
 
 - **Xcode 27.2, Swift 5.10 language mode, min iOS 18.0**, Swift 6.4 toolchain. App version lives in `Configuration/product-version.xcconfig` (`MARKETING_VERSION`, `PRODUCT_BUILD`); the `MARKETING_VERSION: 1.0` entries in the XcodeGen specs are for the framework targets only.
 - App layer fully migrated to **`@Observable`** (`@State`/`@Environment(Type.self)`/`.environment()`). Exceptions kept on `ObservableObject` deliberately: the tab `Router` (an `@Observable` path binding makes pushes bounce — see `Documentation/TODO+Navigation.md`), `Common.SharedLocationManagerViewModel` (in Common) and `SyncMonitor` (CloudKitSyncMonitor package) — still consumed with `@StateObject`; mixing is fine.
