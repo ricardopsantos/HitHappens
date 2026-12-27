@@ -27,6 +27,11 @@ public enum DevTools {
     public static var onTargetQA: Bool { targetEnv.lowercased() == "qa" }
     public static var onTargetProduction: Bool { targetEnv.lowercased() == "production" }
     public static var onSimulator: Bool { Common_Utils.onSimulator }
+    /// Views display how many times they were rendered, except when taking the App Store screenshots
+    public static var canDisplayRenderedView: Bool {
+        onSimulator && !onTargetProduction && !CommandLine.arguments.contains("storeScreenshots")
+    }
+
     public static var onUnitTests: Bool { Common_Utils.onUnitTests }
     public static var existsInternetConnection: Bool { Common_Utils.existsInternetConnection() }
 }

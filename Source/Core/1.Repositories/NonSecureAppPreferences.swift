@@ -85,6 +85,14 @@ extension NonSecureAppPreferences: NonSecureAppPreferencesProtocol {
         set { setBool(.isOnboardingCompleted, newValue) }
     }
 
+    public var overdueReminderTrackerIds: [String] {
+        get { defaults.stringArray(forKey: NonSecureAppPreferencesKey.overdueReminderTrackerIds.rawValue) ?? [] }
+        set {
+            defaults.setValue(newValue, forKey: NonSecureAppPreferencesKey.overdueReminderTrackerIds.rawValue)
+            output.send(.changedKey(key: .overdueReminderTrackerIds))
+        }
+    }
+
     public var selectedAppearance: String? {
         get { defaults.string(forKey: NonSecureAppPreferencesKey.selectedAppearance.rawValue) }
         set {

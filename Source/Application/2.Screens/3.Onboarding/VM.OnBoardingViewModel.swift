@@ -76,6 +76,10 @@ class OnboardingViewModel: BaseViewModel {
                     }
                 } catch {
                     handle(error: error, sender: "\(action)")
+                    // e.g. first launch offline: without any page the user can not leave the screen
+                    if !loaded {
+                        display(pages: [], intro: ModelDto.AppConfigResponse.mock?.hitHappens.onboarding.intro ?? "")
+                    }
                 }
             }
         case .didDisappear: ()
@@ -89,6 +93,12 @@ class OnboardingViewModel: BaseViewModel {
 //
 
 fileprivate extension OnboardingViewModel {
+    func display(pages: [OnboardingModel], intro: String) {
+        onboardingModel = [.init(text: intro, image: UIImage(named: "logo") ?? UIImage())] + pages
+        loadingModel = .notLoading
+        loaded = true
+    }
+
     func handle(config: ModelDto.AppConfigResponse?) {
         guard let config = config else {
             loadingModel = .notLoading
@@ -109,7 +119,7 @@ fileprivate extension OnboardingViewModel {
         case .dark: imagesURL = imagesDarkURL
         }
         guard pages > 0 else {
-            loadingModel = .notLoading
+            display(pages: [], intro: intro)
             return
         }
         imagesURL.forEach { url in
@@ -130,15 +140,9 @@ fileprivate extension OnboardingViewModel {
                 // image can never leave the onboarding screen stuck loading forever.
                 completedCount += 1
                 if completedCount == pages {
-                    let intro: OnboardingModel = .init(
-                        text: intro,
-                        image: UIImage(named: "logo")!
-                    )
                     let sortedAcc = onboardingModelAcc.sorted(by: { $0.order < $1.order })
                     Common_Utils.executeInMainTread {
-                        self?.onboardingModel = [intro] + sortedAcc
-                        self?.loadingModel = .notLoading
-                        self?.loaded = true
+                        self?.display(pages: sortedAcc, intro: intro)
                     }
                 }
             }

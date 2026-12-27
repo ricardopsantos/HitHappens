@@ -103,6 +103,7 @@ struct EventLogDetailsView: View, ViewProtocol {
     @State var eventDateCopy = Date()
     @State var noteCopy = ""
     @State var addressCopy = ""
+    @State private var isFetchingAddress = false // Never put the placeholder on addressCopy: it would be saved
     @State var mapRegion: MKCoordinateRegion?
     @State var latitudeDelta: Double = 0
 
@@ -224,12 +225,14 @@ extension EventLogDetailsView {
                     latitudeDelta = abs(value.latitudeMax - value.latitudeMin)
                     if onEdit {
                         if latitudeDelta < minDelta {
-                            addressCopy = "Fetching address for location...".localizedMissing
+                            isFetchingAddress = true
                             Common.ExecutionControlManager.debounce(1.5, operationId: "fetch_address") {
                                 Common.LocationUtils.getAddressFrom(
                                     latitude: value.center.latitude,
                                     longitude: value.center.longitude) { address in
-                                        if !address.addressMin.isEmpty, addressCopy != address.addressMin {
+                                        isFetchingAddress = false
+                                        // The answer can arrive after the edit was confirmed or cancelled
+                                        if onEdit, !address.addressMin.isEmpty, addressCopy != address.addressMin {
                                             addressCopy = address.addressMax
                                         }
                                     }
@@ -242,7 +245,7 @@ extension EventLogDetailsView {
             if onEdit, distance < 0 {
                 HStack(spacing: 0) {
                     Spacer()
-                    Text("Zoom in on map till this number \(Int(abs(distance))) reaches 0, to choose new address".localizedMissing)
+                    Text("Zoom in on map till this number %d reaches 0, to choose new address".localizedFormat(Int(abs(distance))))
                         .textColor(ColorSemantic.labelSecondary.color)
                         .fontSemantic(FontSemantic.footnote)
                         .multilineTextAlignment(.trailing)
@@ -256,7 +259,7 @@ extension EventLogDetailsView {
             SwiftUIUtils.FixedVerticalSpacer(height: SizeNames.defaultMarginSmall)
             TitleAndValueView(
                 title: "Address".localizedMissing,
-                value: addressCopy,
+                value: isFetchingAddress && onEdit ? "Fetching address for location...".localizedMissing : addressCopy,
                 style: .vertical1)
                 .padding(SizeNames.size_1.cgFloat)
         } else {

@@ -71,6 +71,7 @@ extension EventDetailsViewModel {
         case usedDidTappedLogEvent(trackedLogId: String)
         case handleConfirmation
         case addNewLog
+        case addPastLog(date: Date)
         case resetAllOccurrences(confirmed: Bool)
         case deleteEvent(confirmed: Bool)
         case saveEvent
@@ -166,6 +167,15 @@ class EventDetailsViewModel: BaseViewModel {
                 }
             }
 
+        case .addPastLog(date: let date):
+            displayTip("")
+            guard let trackedEntityId = trackedEntity?.id, !trackedEntityId.isEmpty else { return }
+            insertTrackedLog(
+                trackedEntityId: trackedEntityId,
+                locationRelevant: false,
+                date: date,
+                using: dataBaseRepository
+            )
         case .addNewLog:
             displayTip("")
             Task { [weak self] in
@@ -281,7 +291,7 @@ fileprivate extension EventDetailsViewModel {
                                 self?.alertModel = .init(
                                     type: .success,
                                     location: .bottom,
-                                    message: "\(AppConstants.entityOccurrenceSingle) tracked!\nTap for edit/add details.",
+                                    message: "\(AppConstants.entityOccurrenceSingle) tracked!\nTap for edit/add details.".localizedMissing,
                                     onUserTapGesture: { [weak self] in
                                         self?.onShouldDisplayTrackedLog(trackedEntity)
                                     })
@@ -293,7 +303,10 @@ fileprivate extension EventDetailsViewModel {
                     // Record deleted! Route back
                     if table == "\(CDataTrackedEntity.self)" {
                         Common.ExecutionControlManager.debounce(operationId: "\(Self.self)\(#function).deleted.\(screenID)") { [weak self] in
-                            self?.onPerformRouteBack()
+                            // Fires for any deleted entity: only leave if the one on screen is gone
+                            guard let self = self, let id = trackedEntity?.id, !id.isEmpty,
+                                  dataBaseRepository?.trackedEntityGet(trackedEntityId: id, cascade: false) == nil else { return }
+                            onPerformRouteBack()
                         }
                     }
                 case .databaseDidChangedContentItemOn: ()

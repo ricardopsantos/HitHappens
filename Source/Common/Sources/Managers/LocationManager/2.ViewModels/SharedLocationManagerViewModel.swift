@@ -24,7 +24,7 @@ public extension Common {
     final class SharedLocationManagerViewModel: ObservableObject, LocationManagerViewModelProtocol {
         private init() {}
         public static var shared = SharedLocationManagerViewModel()
-        @PWThreadSafe private var refCount: [String: Bool] = [:]
+        @PWThreadSafe private var senders = LocationSenders()
         @Published public private(set) var locationIsAuthorized: Bool = true
 
         //
@@ -34,10 +34,8 @@ public extension Common {
         public static var lastKnowLocation: (coordinate: LocationUtils.Coordinate, date: Date)?
 
         public func stop(sender: String) {
-            if refCount[sender] != nil {
-                refCount[sender] = false
-            }
-            let using = refCount.filter(\.value).map(\.key)
+            senders.stop(sender)
+            let using = senders.active
             if using.isEmpty {
                 Common_Logs.debug("\(Self.self) stoped")
                 SharedLocationManager.shared.stopUpdatingLocation()
@@ -51,9 +49,7 @@ public extension Common {
             let onLocationLost = { [weak self] in
                 self?.coordinates = nil
             }
-            if refCount[sender] == nil {
-                refCount[sender] = true
-            }
+            senders.start(sender)
             SharedLocationManager.shared.startUpdatingLocation { [weak self] in
                 self?.locationIsAuthorized = SharedLocationManager.shared.locationIsAuthorized
             } onDidUpdateLocation: { [weak self] location in

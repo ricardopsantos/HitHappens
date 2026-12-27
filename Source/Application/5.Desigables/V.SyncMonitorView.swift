@@ -36,7 +36,7 @@ public struct SyncMonitorView: View {
             } else {
                 Image(systemName: syncMonitor.syncStateSummary.symbolName)
                     .foregroundStyle(syncMonitor.syncStateSummary.symbolColor)
-                Text(syncMonitor.syncStateSummary.description)
+                Text(syncMonitor.syncStateSummary.description.localizedMissing)
                     .multilineTextAlignment(.center)
                     .fontSemantic(font)
                     .opacity(opacity)

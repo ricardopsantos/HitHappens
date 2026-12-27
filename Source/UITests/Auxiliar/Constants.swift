@@ -95,6 +95,7 @@ public enum Accessibility: String, CaseIterable {
 
     // Toggle
     case toggleFavorits
+    case toggleReminder
 
     // Buttons
     case loginButton
@@ -114,6 +115,9 @@ public enum Accessibility: String, CaseIterable {
     case supportButton
     case publicCodeButton
     case onboardingButton
+    case exportCSVButton
+    case backupButton
+    case restoreButton
 
     // CheckBox
     case readTermsAndConditions

@@ -42,6 +42,15 @@ public final class Router: ObservableObject {
         }
     }
 
+    /// Removes the screen and the ones above it. Does nothing if it was already removed.
+    /// Several screens can ask to go back at the same time and in any order (e.g. their tracker was deleted), so
+    /// each one removes itself: with a simple `pop`, a screen could remain open, displaying what no longer exists.
+    func remove(_ screen: AppScreen) {
+        if let index = path.lastIndex(of: screen) {
+            path.removeSubrange(index...)
+        }
+    }
+
     @discardableResult
     func popToRoot() -> Bool {
         let hadSomething = !path.isEmpty || sheet != nil || cover != nil

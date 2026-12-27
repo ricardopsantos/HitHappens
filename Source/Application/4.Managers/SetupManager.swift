@@ -47,5 +47,8 @@ public class SetupManager {
         UITestingManager.setup()
         InterfaceStyleManager.setup(nonSecureAppPreferences: nonSecureAppPreferences)
         cloudKitService.appStarted()
+        MainActor.assumeIsolated {
+            TrackersObserver.shared.start(repository: dataBaseRepository)
+        }
     }
 }

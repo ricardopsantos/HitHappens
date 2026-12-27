@@ -54,7 +54,8 @@ struct SettingsViewCoordinator: View, ViewCoordinatorProtocol {
                 },
                 appConfigService: configuration.appConfigService,
                 nonSecureAppPreferences: configuration.nonSecureAppPreferences,
-                cloudKitService: configuration.cloudKitService
+                cloudKitService: configuration.cloudKitService,
+                dataBaseRepository: configuration.dataBaseRepository
             )))
         }
         registry.register(ScreenBuilderRegistry.makeWebViewFactory())
@@ -79,6 +80,7 @@ struct SettingsScreen: View, ViewProtocol {
     // MARK: - Usage/Auxiliar Attributes
     @State private var isShowingMailView = false
     @State private var showMailError = false
+    @State private var isChoosingBackup = false
     @Environment(\.dismiss) var dismiss
     @State private var selectedMode: Common.InterfaceStyle? = InterfaceStyleManager.selectedByUser
     private let cancelBag: CancelBag = .init()
@@ -103,6 +105,9 @@ struct SettingsScreen: View, ViewProtocol {
             ScrollView(showsIndicators: false) {
                 SwiftUIUtils.FixedVerticalSpacer(height: SizeNames.defaultMargin)
                 AppearancePickerView(selected: $selectedMode)
+                SwiftUIUtils.FixedVerticalSpacer(height: SizeNames.defaultMargin)
+                sectionTitle("Your data".localizedMissing)
+                yourDataView
                 SwiftUIUtils.FixedVerticalSpacer(height: SizeNames.defaultMargin)
                 sectionTitle("Support".localizedMissing)
                 contactSupportView
@@ -140,6 +145,38 @@ struct SettingsScreen: View, ViewProtocol {
 //
 fileprivate extension SettingsScreen {
     @ViewBuilder
+    var yourDataView: some View {
+        dataItem(
+            "Export to a spreadsheet (CSV)".localizedMissing, "tablecells", .exportCSVButton) {
+                viewModel.send(action: .export(.csv))
+            }
+        dataItem(
+            "Back up to a file".localizedMissing, "square.and.arrow.up", .backupButton) {
+                viewModel.send(action: .export(.json))
+            }
+            .sheet(item: $viewModel.exportedFile) { file in
+                ShareSheet(file: file)
+            }
+        dataItem(
+            "Restore a backup".localizedMissing, "square.and.arrow.down", .restoreButton) {
+                isChoosingBackup = true
+            }
+            .fileImporter(isPresented: $isChoosingBackup, allowedContentTypes: [.json]) { result in
+                viewModel.send(action: .restore(from: result))
+            }
+    }
+
+    func dataItem(_ title: String, _ image: String, _ accessibility: DesignSystem.Accessibility, onTap: @escaping () -> Void) -> some View {
+        ListItemView(
+            title: title,
+            subTitle: "",
+            systemImage: (image, ColorSemantic.primary.color),
+            onTapGesture: onTap)
+            .accessibilityIdentifier(accessibility.identifier)
+            .paddingVertical(SizeNames.defaultMarginSmall / 2)
+    }
+
+    @ViewBuilder
     var logoView: some View {
         let width = screenWidth * 0.35
         HStack {
@@ -156,7 +193,7 @@ fileprivate extension SettingsScreen {
     @ViewBuilder
     var versionView: some View {
         Group {
-            Text("App version: \(Common.AppInfo.version)")
+            Text("App version: %@".localizedFormat(Common.AppInfo.version))
                 .fontSemantic(.callout)
                 .foregroundColorSemantic(.labelPrimary)
             if !viewModel.appVersionInfo.isEmpty {

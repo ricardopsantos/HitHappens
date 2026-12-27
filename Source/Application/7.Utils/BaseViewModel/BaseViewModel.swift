@@ -69,10 +69,12 @@ public class BaseViewModel {
     func insertTrackedLog(
         trackedEntityId: String,
         locationRelevant: Bool,
+        date: Date? = nil,
         using repository: DataBaseRepositoryProtocol?
     ) {
         let location = Common.SharedLocationManager.lastKnowLocation?.coordinate
-        if locationRelevant, let location {
+        // For something that happened earlier, the current location is the wrong one
+        if locationRelevant, date == nil, let location {
             Common.LocationUtils.getAddressFrom(
                 latitude: location.latitude,
                 longitude: location.longitude
@@ -86,7 +88,7 @@ public class BaseViewModel {
                 repository?.trackedLogInsertOrUpdate(trackedLog: event, trackedEntityId: trackedEntityId)
             }
         } else {
-            let event = Model.TrackedLog(latitude: 0, longitude: 0, addressMin: "", note: "")
+            let event = Model.TrackedLog(latitude: 0, longitude: 0, addressMin: "", note: "", recordDate: date ?? Date())
             repository?.trackedLogInsertOrUpdate(trackedLog: event, trackedEntityId: trackedEntityId)
         }
     }

@@ -31,6 +31,11 @@ public extension Common {
             Self.lastAuthorizationStatus == .denied
         }
 
+        /// True until the user answers the system question for the first time
+        public static var permissionWasNeverRequested: Bool {
+            CLLocationManager().authorizationStatus == .notDetermined
+        }
+
         var locationIsAuthorized: Bool {
             Self.lastAuthorizationStatus?.locationIsAuthorized ?? false
         }
@@ -128,7 +133,7 @@ fileprivate extension Common.SharedLocationManager {
         }
         switch Self.lastAuthorizationStatus ?? .notDetermined {
         case .notDetermined:
-            locationManager?.requestAlwaysAuthorization()
+            locationManager?.requestWhenInUseAuthorization()
         case .restricted: // This application is not authorized to use location services.
             ()
         case .denied: // User has explicitly denied authorization for this application

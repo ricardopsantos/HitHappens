@@ -28,19 +28,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                                                  properties: [:])
         configuration?.cloudKitService.appDidFinishLaunchingWithOptions()
 
-        // Needed (silent pushs) for iCloud Sync
-        let options: UNAuthorizationOptions = [
-            .alert,
-            .badge,
-            .sound,
-            .providesAppNotificationSettings
-        ]
-        UNUserNotificationCenter.current().requestAuthorization(options: options) { granted, _ in
-            guard granted else { return }
-            DispatchQueue.main.async {
-                UIApplication.shared.registerForRemoteNotifications()
-            }
-        }
+        UNUserNotificationCenter.current().delegate = self
+
+        // Needed (silent pushs) for iCloud Sync. These don't need the user's permission: the one to display
+        // notifications is only requested when a reminder is turned on.
+        application.registerForRemoteNotifications()
         return true
     }
 

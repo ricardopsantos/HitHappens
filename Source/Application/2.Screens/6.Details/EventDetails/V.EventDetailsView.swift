@@ -96,6 +96,7 @@ struct EventDetailsView: View, ViewProtocol {
     // MARK: - Usage/Auxiliar Attributes
     @Environment(\.dismiss) var dismiss
     @State var onEdit: Bool = false
+    @State private var isPickingDate = false
     @State var locationSwitchIsOn: Bool = false
     @State var eventNameCopy: String = ""
     @State var eventInfoCopy: String = ""
@@ -118,8 +119,18 @@ struct EventDetailsView: View, ViewProtocol {
                 viewModel: viewModel,
                 navigationViewModel: navigationViewModel).onAppear {
                 viewModel.send(.didAppear)
+                // onChange only fires when the value changes, not for an event that already needs location
+                if viewModel.trackedEntity?.locationRelevant ?? false, !Common.SharedLocationManager.permissionWasNeverRequested {
+                    locationViewModel.start(sender: "\(Self.self)")
+                }
             }.onDisappear {
                 viewModel.send(.didDisappear)
+                locationViewModel.stop(sender: "\(Self.self)")
+            }
+            .sheet(isPresented: $isPickingDate) {
+                LogEarlierPickerView { date in
+                    viewModel.send(.addPastLog(date: date))
+                }
             }
             .onChange(of: viewModel.isNewEvent) { _, isNew in
                 if isNew {
@@ -288,6 +299,12 @@ fileprivate extension EventDetailsView {
     var section3ExtraDetails: some View {
         if !onEdit {
             counterView
+            if let trackedEntity = viewModel.trackedEntity, !(trackedEntity.cascadeEvents ?? []).isEmpty {
+                SwiftUIUtils.FixedVerticalSpacer(height: SizeNames.defaultMarginSmall)
+                Divider()
+                SwiftUIUtils.FixedVerticalSpacer(height: SizeNames.defaultMarginSmall)
+                TrackerInsightsView(tracker: trackedEntity)
+            }
             SwiftUIUtils.FixedVerticalSpacer(height: SizeNames.defaultMarginSmall)
             Divider()
             SwiftUIUtils.FixedVerticalSpacer(height: SizeNames.defaultMarginSmall)
@@ -343,11 +360,21 @@ fileprivate extension EventDetailsView {
                         Common_Logs.debug(number)
                     },
                     onDigitTapGesture: {
+                        if model.locationRelevant {
+                            locationViewModel.start(sender: "\(Self.self)")
+                        }
                         viewModel.send(.addNewLog)
                         model.sound.play()
                     }, onInfoTapGesture: { _ in
 
                     })
+                    .contextMenu {
+                        LogEarlierMenu(onSelect: { date in
+                            viewModel.send(.addPastLog(date: date))
+                        }, onPickDate: {
+                            isPickingDate = true
+                        })
+                    }
             }
             if !(viewModel.trackedEntity?.cascadeEvents?.isEmpty ?? true) {
                 TextButton(

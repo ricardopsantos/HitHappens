@@ -30,7 +30,12 @@ public enum SoundEffect: String, Sendable, CaseIterable, Codable {
 }
 
 public extension SoundEffect {
+    /// The translations are on the app
     var localized: String {
+        NSLocalizedString(englishName, bundle: .main, comment: "")
+    }
+
+    private var englishName: String {
         switch self {
         case .none: return "None"
         case .amb1: return "Ambulance"

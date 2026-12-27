@@ -31,13 +31,13 @@ struct RouteView: View {
     /// is a navigationDestination, closes the modal when this is a modal root.
     @Environment(\.dismiss) private var dismiss
 
-    /// Pops one level of this router's stack if there is one, else dismisses the modal.
-    /// Deterministic when a deleted tracker makes several stacked screens route back at once
-    /// (each pops one level, ending at the root) — `dismiss()` alone raced in that case.
+    /// A pushed screen removes itself (and what is above it) from the stack; the root of a modal dismisses it.
+    /// When a tracker is deleted, several stacked screens route back at once and in any order. See `Router.remove`.
     private func routeBack() {
-        if !router.path.isEmpty {
-            router.pop()
+        if style == .navigation {
+            router.remove(screen)
         } else {
+            router.path.removeAll()
             dismiss()
         }
     }
@@ -56,6 +56,7 @@ struct RouteView: View {
             EventsListView(dependencies: .init(
                 model: .init(),
                 onShouldDisplayTrackedEntity: { router.push(.eventDetails(model: .init(event: $0))) },
+                onShouldDisplayTrackedLog: { router.push(.eventLogDetails(model: .init(trackedLog: $0))) },
                 onShouldDisplayNewTrackedEntity: { router.present(cover: .eventDetails(model: nil)) },
                 dataBaseRepository: configuration.dataBaseRepository))
 
@@ -77,7 +78,8 @@ struct RouteView: View {
                 onShouldDisplayPublicCode: { router.present(cover: .webView(model: .init(title: "Public Code".localizedMissing, url: $0))) },
                 appConfigService: configuration.appConfigService,
                 nonSecureAppPreferences: configuration.nonSecureAppPreferences,
-                cloudKitService: configuration.cloudKitService))
+                cloudKitService: configuration.cloudKitService,
+                dataBaseRepository: configuration.dataBaseRepository))
 
         case .eventDetails(let model):
             EventDetailsView(dependencies: .init(

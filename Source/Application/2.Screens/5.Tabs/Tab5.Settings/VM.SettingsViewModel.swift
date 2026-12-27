@@ -28,11 +28,18 @@ struct SettingsModel: Equatable, Hashable, Sendable {
 //
 
 extension SettingsViewModel {
+    enum ExportFormat: String {
+        case csv
+        case json
+    }
+
     enum Actions {
         case didAppear
         case didDisappear
         case shouldDisplayOnboarding
         case fetchAppVersion
+        case export(ExportFormat)
+        case restore(from: Result<URL, Error>)
     }
 
     struct Dependencies {
@@ -41,6 +48,7 @@ extension SettingsViewModel {
         let appConfigService: AppConfigServiceProtocol
         let nonSecureAppPreferences: NonSecureAppPreferencesProtocol
         let cloudKitService: CloudKitServiceProtocol
+        let dataBaseRepository: DataBaseRepositoryProtocol
     }
 }
 
@@ -51,14 +59,17 @@ class SettingsViewModel: BaseViewModel {
     var supportEmail: String = ""
     var publicCodeURL: String = ""
     var appVersionInfo: String = ""
+    var exportedFile: ShareSheet.File?
     private var appVersion: Model.AppVersion?
     private var nonSecureAppPreferences: NonSecureAppPreferencesProtocol?
     private var cloudKitService: CloudKitServiceProtocol?
     private var appConfigService: AppConfigServiceProtocol?
+    private let dataBaseRepository: DataBaseRepositoryProtocol
     public init(dependencies: Dependencies) {
         self.nonSecureAppPreferences = dependencies.nonSecureAppPreferences
         self.appConfigService = dependencies.appConfigService
         self.cloudKitService = dependencies.cloudKitService
+        self.dataBaseRepository = dependencies.dataBaseRepository
         super.init()
     }
 
@@ -85,6 +96,12 @@ class SettingsViewModel: BaseViewModel {
         case .didDisappear: ()
         case .shouldDisplayOnboarding:
             nonSecureAppPreferences?.isOnboardingCompleted = false // Will trigger onboarding
+        case .export(let format):
+            Task { [weak self] in
+                await self?.export(format)
+            }
+        case .restore(from: let result):
+            restore(from: result)
         case .fetchAppVersion:
             Task { [weak self] in
                 guard let self = self else { return }
@@ -102,6 +119,39 @@ class SettingsViewModel: BaseViewModel {
                 }
                 self.appVersion = version
             }
+        }
+    }
+}
+
+extension SettingsViewModel {
+    func export(_ format: ExportFormat) async {
+        let trackers = await dataBaseRepository.trackedEntityGetAll(favorite: nil, archived: nil, cascade: true)
+        do {
+            let data = switch format {
+            case .csv: BackupManager.csv(trackers)
+            case .json: try BackupManager.json(trackers)
+            }
+            let day = Date().formatted(.iso8601.year().month().day())
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("HitHappens-\(day).\(format.rawValue)")
+            try data.write(to: url, options: .atomic)
+            exportedFile = .init(url: url)
+        } catch {
+            handle(error: error, sender: "\(#function)")
+        }
+    }
+
+    func restore(from result: Result<URL, Error>) {
+        do {
+            let url = try result.get()
+            let isScoped = url.startAccessingSecurityScopedResource()
+            defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
+            let restored = try BackupManager(repository: dataBaseRepository).restore(Data(contentsOf: url))
+            alertModel = .init(
+                type: .success,
+                message: "Restored: %d trackers and %d events. What you already had was not changed.".localizedFormat(
+                    restored.trackers, restored.events))
+        } catch {
+            handle(error: error, sender: "\(#function)")
         }
     }
 }

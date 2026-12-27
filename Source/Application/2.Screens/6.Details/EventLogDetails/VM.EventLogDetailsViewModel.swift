@@ -131,6 +131,7 @@ class EventLogDetailsViewModel: BaseViewModel {
             Task { [weak self] in
                 guard let self = self, var trackedLog = trackedLog, trackedLog.note != value else { return }
                 trackedLog.note = value
+                self.trackedLog = trackedLog // Keep in sync, or the next edit is built on old values
                 dataBaseRepository?.trackedLogInsertOrUpdate(
                     trackedLog: trackedLog,
                     trackedEntityId: trackedLog.cascadeEntity?.id ?? "")
@@ -146,6 +147,7 @@ class EventLogDetailsViewModel: BaseViewModel {
                 trackedLog.addressMin = address
                 trackedLog.latitude = latitude
                 trackedLog.longitude = longitude
+                self.trackedLog = trackedLog // Keep in sync, or the next edit is built on old values
                 dataBaseRepository?.trackedLogInsertOrUpdate(
                     trackedLog: trackedLog,
                     trackedEntityId: trackedLog.cascadeEntity?.id ?? "")
@@ -155,6 +157,7 @@ class EventLogDetailsViewModel: BaseViewModel {
             Task { [weak self] in
                 guard let self = self, var trackedLog = trackedLog, trackedLog.recordDate != value else { return }
                 trackedLog.recordDate = value
+                self.trackedLog = trackedLog // Keep in sync, or the next edit is built on old values
                 dataBaseRepository?.trackedLogInsertOrUpdate(
                     trackedLog: trackedLog,
                     trackedEntityId: trackedLog.cascadeEntity?.id ?? "")
@@ -214,15 +217,13 @@ fileprivate extension EventLogDetailsViewModel {
                         }
                     }
                 case .databaseDidDeletedContentOn(let table, _):
-                    if table == "\(CDataTrackedLog.self)" {
-                        // Record deleted! Route back
-                        Common.ExecutionControlManager.debounce(operationId: "\(Self.self)\(#function).\(screenID)") { [weak self] in
-                            self?.onPerformRouteBack()
-                        }
-                    } else if table == "\(CDataTrackedEntity.self)" {
-                        // Entity deleted! Route back
-                        Common.ExecutionControlManager.debounce(operationId: "\(Self.self)\(#function).\(screenID)") { [weak self] in
-                            self?.onPerformRouteBack()
+                    // Fires for any deleted record: only leave if the one on screen is gone
+                    // (deleted directly, or in cascade with its parent entity)
+                    if table == "\(CDataTrackedLog.self)" || table == "\(CDataTrackedEntity.self)" {
+                        Common.ExecutionControlManager.debounce(operationId: "\(Self.self)\(#function).deleted.\(screenID)") { [weak self] in
+                            guard let self = self, let id = trackedLog?.id, !id.isEmpty,
+                                  dataBaseRepository?.trackedLogGet(trackedLogId: id, cascade: false) == nil else { return }
+                            onPerformRouteBack()
                         }
                     }
                 case .databaseDidChangedContentItemOn: break
