@@ -5,8 +5,8 @@ Go from top to bottom: the sections follow the pages of App Store Connect. Copy 
 ## Checklist
 
 - [ ] Find out why the app is not on sale: on 26 December 2026 its [store page](https://apps.apple.com/pt/app/hit-happens/id6670711255) did not exist (error 404)
-- [ ] Add a privacy manifest (`PrivacyInfo.xcprivacy`) to the app and to the widget. There is none, the app uses `UserDefaults`, and Apple can refuse the upload without it
-- [ ] Publish the [privacy policy](PrivacyPolicy.md) at the address in section 2, which does not exist yet
+- [x] Privacy manifests (`PrivacyInfo.xcprivacy`) on the app and on the widget
+- [x] [Privacy policy](PrivacyPolicy.md) online, at the address in section 2
 - [ ] App Information: name, subtitle, category, age rating (section 1)
 - [ ] App Privacy: policy address and answers (section 2)
 - [ ] Price and countries (section 3)
@@ -29,10 +29,10 @@ Go from top to bottom: the sections follow the pages of App Store Connect. Copy 
 
 ## 2. App Privacy
 
-**Privacy policy URL**, the same for both languages. Not published yet:
+**Privacy policy URL**, the same for both languages. The page is live, in English and Spanish:
 
 ```
-https://ricardopsantos.org/hit-happens/privacy
+https://ricardopsantos.org/ios-apps/hit-happens/privacy
 ```
 
 **Do you or your third-party partners collect data from this app?** No. The store then shows "Data Not Collected". Events, notes and places stay on the device and in the user's own private iCloud, which the developer cannot see. Change this if Firebase is ever turned on in the store build.

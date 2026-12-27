@@ -1,6 +1,6 @@
 # Hit Happens: privacy policy
 
-> Draft, not published yet. Meant for https://ricardopsantos.org/hit-happens/privacy
+> Live at https://ricardopsantos.org/ios-apps/hit-happens/privacy, in English and Spanish. Change both together.
 
 Last updated: 26 December 2026. Applies to version 2.1.0 and later.
 
@@ -8,7 +8,7 @@ Last updated: 26 December 2026. Applies to version 2.1.0 and later.
 
 ## What is kept, and where
 
-Your trackers and events, with their dates, notes and places, are stored on your device. If you use iCloud, they are also stored in your own private iCloud database, together with a record of when the app was opened, so that your devices stay in sync. The developer cannot see any of it.
+Your trackers and events, with their dates, notes and places, are stored on your device. If you use iCloud, they are also stored in your own private iCloud database, so that your devices stay in sync. The app also notes there when it was opened or left, its version and how many times it was started. The developer cannot see any of it.
 
 ## Location
 

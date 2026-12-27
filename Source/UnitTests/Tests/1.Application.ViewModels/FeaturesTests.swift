@@ -383,3 +383,24 @@ extension FeaturesTests {
         }
     }
 }
+
+// MARK: - Privacy manifests
+
+extension FeaturesTests {
+    /// Apple can refuse a build without them. The widget is inside the app, on the PlugIns folder.
+    func test_privacyManifests_areOnTheAppAndOnTheWidget() throws {
+        let widget = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
+            .appendingPathComponent("HitHappensWidget.appex/PrivacyInfo.xcprivacy")
+        let app = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        for url in [app, widget] {
+            let manifest = try XCTUnwrap(NSDictionary(contentsOf: url), url.lastPathComponent)
+            XCTAssertEqual(manifest["NSPrivacyTracking"] as? Bool, false)
+            XCTAssertEqual((manifest["NSPrivacyCollectedDataTypes"] as? [Any])?.count, 0)
+        }
+        let apis = try XCTUnwrap(NSDictionary(contentsOf: app)?["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        XCTAssertEqual(
+            apis.compactMap { $0["NSPrivacyAccessedAPIType"] as? String },
+            ["NSPrivacyAccessedAPICategoryUserDefaults"]
+        )
+    }
+}
